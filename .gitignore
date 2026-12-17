@@ -17,3 +17,8 @@ Thumbs.db
 # 本地配置与凭证（绝不会出现在仓库里）
 bili_credential.json
 config.json
+
+# npm 发布凭据：scripts/publish.mjs 会读仓库根目录的 .npmrc，
+# 里面是 npm token，绝不能提交
+.npmrc
+*.tgz
