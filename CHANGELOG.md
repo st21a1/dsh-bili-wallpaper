@@ -19,6 +19,27 @@
 
 ### 修复
 
+- **桌面版没有画面也没有声音（直播和普通视频都受影响）**。
+  0.3.0 为了让进度条可拖动，把 `/proxy` 的媒体地址拼成了绝对
+  `http://127.0.0.1:<端口>/api/…`。浏览器版的页面源就是 `http(s)`，
+  同源没问题；但 DSH 桌面版用自定义协议加载页面（页面源是
+  `dsh-app://app`），`dsh-app://app` → `http://127.0.0.1:<端口>`
+  是**跨源**请求，Chromium 会给它打上 `sec-fetch-site: cross-site`。
+
+  而 DSH 的 `isTrustedApiRequest()` 在授权**之前**就直接
+  `if (sec-fetch-site === 'cross-site') return false`，
+  于是 `<video>` 拿到 `403 forbidden` → `MEDIA_ERR_SRC_NOT_SUPPORTED`，
+  画面和声音都出不来。直播与普通视频都走 `/proxy`，所以一起坏。
+  （这道栅栏早于 `auth` 策略执行，给路由加 `auth: 'anonymous'` 也绕不过去。）
+
+  现在客户端按**页面协议**选地址：页面是 `http(s)` 时仍用绝对地址
+  （Range 正常、进度条可拖）；页面不是 `http(s)`（桌面版）时退回
+  相对路径 `/api/…`，落在 `dsh-app://app/api/…` 上，由桌面版的
+  `forwardWebRequest()` 转发到 Host 并自动注入登录 cookie。
+  该转发保留 Range 请求头与 `206` 状态码
+  （只丢弃 `content-length`，保留 `content-range` / `accept-ranges`），
+  所以**桌面版的进度条依然能拖**。
+  新增 `test/test-media-same-origin.mjs` 锁住这条约束。
 - 移除 `engines.dsh` 声明（原为 `^0.2.0-rc.1`）。
   带 `^` 的 0.x 范围会被归一化成 `>=0.2.0-rc.1 <0.3.0-0`，
   于是 DSH 发布 0.3.0 之后，插件被兼容性检查判定为不兼容，
@@ -30,6 +51,11 @@
   （`@deepseek-ai/dsh-client-runtime`、`@deepseek-ai/dsh-client-ui-settings-plugins`），
   改为实际提供所需服务的三个包：`dsh-client-ui-slots`、`dsh-client-locale`、
   `dsh-client-ui-settings`。
+- `/state` 返回的版本号与 `package.json` 不一致：包已升到 0.3.5，
+  `index.js` 里仍写着 `0.3.4`，导致插件市场和排查日志显示旧版本号。
+  现已同步，并在 `build.mjs` 里加了构建期校验 ——
+  两者不一致时构建直接失败，不再可能发出自相矛盾的包
+  （同时新增 `test/test-version-sync.mjs` 独立守住这条）。
 
 ### 文档
 

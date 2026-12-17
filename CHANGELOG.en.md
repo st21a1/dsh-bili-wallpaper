@@ -19,6 +19,30 @@ Nothing yet.
 
 ### Fixed
 
+- **No picture and no sound in the desktop app (both live streams and ordinary
+  videos)**. To make the progress bar seekable, 0.3.0 built the `/proxy` media URL
+  as an absolute `http://127.0.0.1:<port>/api/…`. In the browser build the page
+  origin is `http(s)`, so that is same-origin; but the DSH desktop app loads the
+  page over a custom scheme (page origin `dsh-app://app`), and
+  `dsh-app://app` → `http://127.0.0.1:<port>` is a **cross-origin** request, which
+  Chromium tags with `sec-fetch-site: cross-site`.
+
+  DSH's `isTrustedApiRequest()` then bails out **before** authorization runs:
+  `if (sec-fetch-site === 'cross-site') return false`. The `<video>` element gets
+  `403 forbidden` → `MEDIA_ERR_SRC_NOT_SUPPORTED`, so neither picture nor sound
+  plays. Live streams and ordinary videos both go through `/proxy`, which is why
+  they broke together. (That fence runs ahead of the `auth` policy, so adding
+  `auth: 'anonymous'` to the route cannot get around it.)
+
+  The client now picks the address from the **page protocol**: when the page is
+  `http(s)` it still uses the absolute URL (Range works, seeking works); when the
+  page is not `http(s)` (the desktop app) it falls back to a relative `/api/…`
+  path, which resolves to `dsh-app://app/api/…` and is forwarded to the host by
+  the desktop app's `forwardWebRequest()`, which also injects the session cookie.
+  That forwarding preserves the Range request header and the `206` status (only
+  `content-length` is dropped; `content-range` / `accept-ranges` are kept), so
+  **seeking still works in the desktop app**.
+  Guarded by the new `test/test-media-same-origin.mjs`.
 - Removed the `engines.dsh` declaration (it was `^0.2.0-rc.1`). A caret range on
   `0.x` normalizes to `>=0.2.0-rc.1 <0.3.0-0`, so once DSH released 0.3.0 the
   compatibility check rejected the plugin and skipped the whole bundle — the
@@ -30,6 +54,11 @@ Nothing yet.
   (`@deepseek-ai/dsh-client-runtime`, `@deepseek-ai/dsh-client-ui-settings-plugins`).
   Replaced with the three packages that actually provide the services used:
   `dsh-client-ui-slots`, `dsh-client-locale`, `dsh-client-ui-settings`.
+- The version reported by `/state` did not match `package.json`: the package was
+  already 0.3.5 while `index.js` still said `0.3.4`, so the plugin marketplace and
+  support logs showed a stale version. The two are now in sync, and `build.mjs`
+  fails the build when they drift, so a self-contradicting package can no longer
+  be published (guarded independently by the new `test/test-version-sync.mjs`).
 
 ### Documentation
 

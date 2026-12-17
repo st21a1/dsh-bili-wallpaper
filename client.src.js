@@ -412,7 +412,44 @@ body {
       return lib
     })()
 
-    /* ══ 媒体层 ════════════════════════════════════════════════════════════ */
+    /*
+     * 媒体地址必须和页面**同源**，否则会被 DSH 的信任栅栏挡掉。
+     *
+     * 历史：0.3.0 为了让进度条可拖动，把 /proxy 地址拼成了绝对
+     * http://127.0.0.1:<port>/api/…（相对路径在非 http(s) scheme 下
+     * 拿不到 Range，seekable 恒为 [0,0]）。这在浏览器版没问题，
+     * 但桌面版的页面源是 dsh-app://app：
+     *   dsh-app://app  →  http://127.0.0.1:<port>  是跨源请求，
+     *   Chromium 会带上 sec-fetch-site: cross-site，
+     *   而 DSH 的 isTrustedApiRequest() 在授权**之前**就直接
+     *   `if (sec-fetch-site === 'cross-site') return false`，
+     *   于是 <video> 拿到 403 forbidden，画面和声音都不出来。
+     *   （直播和普通视频都走 /proxy，所以一起坏。）
+     *
+     * 修法：在桌面版（页面不是 http(s)）下拉回相对路径，让它落在
+     * dsh-app://app/api/… 上，由桌面版的 forwardWebRequest() 转发到
+     * Host 并自动注入登录 cookie。该转发会保留 Range 请求头与 206
+     * 状态码（只丢弃 content-length，保留 content-range /
+     * accept-ranges），所以进度条依然可以拖动。
+     * 浏览器版（页面就是 http(s)）继续用绝对地址。
+     */
+    const resolveMediaUrl = (url) => {
+      const raw = String(url || '')
+      if (!raw) return raw
+      // 绝对 http(s)：只有页面自己也是 http(s) 时才直接用
+      if (/^https?:\/\//i.test(raw)) {
+        try {
+          const proto = String(window.location.protocol || '')
+          if (proto === 'http:' || proto === 'https:') return raw
+        } catch {
+          /* 落到相对路径 */
+        }
+        // 桌面版：把 http://127.0.0.1:<port> 前缀换成相对路径
+        const m = raw.match(/^https?:\/\/[^/]+(\/.*)$/i)
+        return m ? m[1] : raw
+      }
+      return raw
+    }
 
     function createLayer() {
       let layer = null
@@ -719,10 +756,10 @@ body {
             // 直播地址有有效期（≈几分钟到几十分钟）：挂了就让 Host 重新解析一次
             if (typeof onFatal === 'function') onFatal()
           })
-          hls.loadSource(media.url)
+          hls.loadSource(resolveMediaUrl(media.url))
           hls.attachMedia(video)
         } else {
-          video.src = media.url
+          video.src = resolveMediaUrl(media.url)
         }
 
         // 续播：元数据就绪后跳到上次的位置（同一P）。

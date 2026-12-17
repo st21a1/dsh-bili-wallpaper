@@ -24,3 +24,20 @@ const payload = '\n/* ---- hls.js (light build) ---- */\n' + hls.replace(/\/\/# 
 const out = src.replace(marker, payload)
 writeFileSync(here + 'client.js', out, 'utf8')
 console.log('client.js 已生成：', out.length, 'bytes（hls.js', hls.length, 'bytes）')
+
+/*
+ * 版本一致性校验：/state 返回的版本号写死在 index.js 里，包版本在 package.json。
+ * 两者一旦漂移，插件市场与日志会显示旧版本号（0.3.5 就踩过一次：包里 0.3.5，
+ * /state 仍报 0.3.4）。这里构建即失败，避免再发出去一个自相矛盾的包。
+ */
+const pkg = JSON.parse(readFileSync(here + 'package.json', 'utf8'))
+const hostSrc = readFileSync(here + 'index.js', 'utf8')
+const declared = /version:\s*'([\d.]+)'/.exec(hostSrc)
+if (!declared) throw new Error('index.js 里找不到 version: \'x.y.z\' 字段')
+if (declared[1] !== pkg.version) {
+  throw new Error(
+    `版本不一致：index.js 写的是 ${declared[1]}，package.json 是 ${pkg.version}。` +
+      '先跑 node scripts/sync-version.mjs（或改对 package.json）再构建。',
+  )
+}
+console.log('版本一致：', pkg.version)
