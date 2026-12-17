@@ -13,6 +13,32 @@
 
 ---
 
+## [0.3.5] - 2026-12-17
+
+**兼容性修复**：DSH 升级到 0.3.x 后插件不再加载。
+
+### 修复
+
+- 移除 `engines.dsh` 声明（原为 `^0.2.0-rc.1`）。
+  带 `^` 的 0.x 范围会被归一化成 `>=0.2.0-rc.1 <0.3.0-0`，
+  于是 DSH 发布 0.3.0 之后，插件被兼容性检查判定为不兼容，
+  整个组合包被跳过 —— 设置页里不再出现该插件。
+  本包没有声明任何 `@deepseek-ai/dsh*` 的 `peerDependencies`，
+  移除 `engines.dsh` 后 DSH 的兼容性检查不再对版本设任何约束，
+  **今后任何 DSH 版本都不需要为此再改一次清单**。
+- `dsh.client.inject` 里指向的两个包在 0.3.x 中已不存在
+  （`@deepseek-ai/dsh-client-runtime`、`@deepseek-ai/dsh-client-ui-settings-plugins`），
+  改为实际提供所需服务的三个包：`dsh-client-ui-slots`、`dsh-client-locale`、
+  `dsh-client-ui-settings`。
+
+### 文档
+
+- README 兼容性表格改为「不限制 DSH 版本」，验证环境更新为 **0.3.0-rc.2**。
+
+> 已安装旧版本的用户升级到本版即可，不需要手动改 profile 配置。
+
+---
+
 ## [0.3.4] - 2026-11-25
 
 背景截图换成**真实直播画面**（此前那张是补丁式打码，观感生硬）。

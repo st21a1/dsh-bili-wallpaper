@@ -143,7 +143,7 @@ dsh plugin --profile desktop remove dsh-bili-wallpaper
 
 | 项 | 版本 |
 | --- | --- |
-| DeepSeek Harness | `^0.2.0-rc.1`（开发与验证于 **0.2.1-rc.3**） |
+| DeepSeek Harness | **不限制版本**（包内不声明 `engines.dsh`，DSH 的兼容性检查因此不设任何版本约束；最近验证于 **0.3.0-rc.2**） |
 | Node.js | `>=22.12.0` |
 | 平台 | Windows / macOS / Linux（验证环境：Windows 11 + DSH Desktop） |
 | 浏览器 | 支持 `MediaSource Extensions` 的现代浏览器（Chrome / Edge / Firefox / Safari 14+） |

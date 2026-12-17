@@ -144,7 +144,7 @@ It is not a design choice but a requirement:
 
 | Item | Version |
 | --- | --- |
-| DeepSeek Harness | `^0.2.0-rc.1` (developed and verified on **0.2.1-rc.3**) |
+| DeepSeek Harness | **No version restriction** (the package declares no `engines.dsh`, so the DSH compatibility check imposes no version constraint; last verified on **0.3.0-rc.2**) |
 | Node.js | `>=22.12.0` |
 | Platform | Windows / macOS / Linux (verified on Windows 11 + DSH Desktop) |
 | Browser | Any modern browser with `MediaSource Extensions` (Chrome / Edge / Firefox / Safari 14+) |

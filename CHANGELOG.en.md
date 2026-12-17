@@ -13,6 +13,33 @@ Nothing yet.
 
 ---
 
+## [0.3.5] - 2026-12-17
+
+**Compatibility fix**: the plugin stopped loading once DSH reached 0.3.x.
+
+### Fixed
+
+- Removed the `engines.dsh` declaration (it was `^0.2.0-rc.1`). A caret range on
+  `0.x` normalizes to `>=0.2.0-rc.1 <0.3.0-0`, so once DSH released 0.3.0 the
+  compatibility check rejected the plugin and skipped the whole bundle — the
+  settings page no longer listed it. This package declares no
+  `@deepseek-ai/dsh*` `peerDependencies`, so without `engines.dsh` the DSH
+  compatibility check imposes no version constraint at all: **no future DSH
+  release will require touching this manifest again**.
+- Two entries in `dsh.client.inject` no longer exist in 0.3.x
+  (`@deepseek-ai/dsh-client-runtime`, `@deepseek-ai/dsh-client-ui-settings-plugins`).
+  Replaced with the three packages that actually provide the services used:
+  `dsh-client-ui-slots`, `dsh-client-locale`, `dsh-client-ui-settings`.
+
+### Documentation
+
+- The README compatibility table now states "no DSH version restriction", and the
+  verified environment is **0.3.0-rc.2**.
+
+> Installing this version is all that is needed — no manual profile edits.
+
+---
+
 ## [0.3.4] - 2026-11-25
 
 The background screenshot is now a **real live frame** (the previous one was patched by
