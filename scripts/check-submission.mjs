@@ -91,6 +91,22 @@ check('README 有兼容性说明', /## 兼容性/.test(readme))
 check('README 有权限说明', /## 权限与数据/.test(readme))
 check('README 有 profile 支持表', /## 支持的 profile/.test(readme))
 
+/* ⑨ npm 发布凭据没有过期
+ * 放在最后一步：凭据过期时 npm publish 会失败，而这发生在版本号、提交、
+ * tag、Release 全部做完之后，最容易漏掉「npm 上其实还是旧版本」。 */
+import { execFileSync } from 'node:child_process'
+try {
+  const out = execFileSync(process.execPath, [new URL('check-npm-token.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  const line = (out || '').trim().split('\n').filter(Boolean).pop() || ''
+  check('npm 发布凭据未过期', true, line.replace(/^✓\s*/, ''))
+} catch (e) {
+  const msg = String((e.stderr || e.stdout || e.message || '')).trim().split('\n').filter(Boolean)[0] || '已过期'
+  check('npm 发布凭据未过期', false, msg)
+}
+
 const failed = checks.filter((c) => !c.ok)
 console.log(failed.length ? `\n${failed.length} 项未通过` : '\n全部通过，可以提交')
 process.exit(failed.length ? 1 : 0)
