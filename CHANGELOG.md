@@ -9,7 +9,16 @@
 
 ## [Unreleased]
 
-暂无。
+### 工具链
+
+- 新增 `scripts/sync-releases.mjs`：把 GitHub Release 正文同步成中英双语。
+  此前发版靠手工粘贴，0.3.5 只贴了中文那份，英文读者看不到改了什么；
+  而更早的 0.3.1–0.3.4 又是另一种格式。现在统一成
+  「手写引子 + `<details>` 折叠的英文/中文两段 + 页脚」，
+  引子与页脚逐字保留，中间从 `CHANGELOG.md` 与 `CHANGELOG.en.md` 各取一份拼接，
+  12 个历史 Release 已全部回填。
+- `.gitignore` 增加 `.npmrc` 与 `*.tgz`：`scripts/publish.mjs` 从仓库根 `.npmrc`
+  读 npm token，那个文件此前没有任何规则挡着。
 
 ---
 

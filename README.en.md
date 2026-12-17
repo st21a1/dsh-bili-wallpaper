@@ -191,6 +191,18 @@ node test/test-docs-bilingual.mjs      # bilingual docs: encoding, cross-links, 
 `test/test-host.mjs` uses a temporary `DSH_HOME` and never touches your real config or credentials.
 See [`test/`](test/) for the complete list — 17 suites in total.
 
+### Releasing
+
+```powershell
+node scripts/publish.mjs           # publish to npm (prints an auth link when 2FA is needed)
+node scripts/sync-releases.mjs     # sync GitHub Release bodies to bilingual
+```
+
+`publish.mjs` reads the token from the repo-root `.npmrc` (or `NPM_TOKEN`); that file is gitignored.
+`sync-releases.mjs` needs `GITHUB_TOKEN` and only edits **existing** releases (it never creates one).
+The hand-written intro and footer are preserved verbatim; the changelog in between is rebuilt from
+`CHANGELOG.md` and `CHANGELOG.en.md` into a collapsed bilingual `<details>` block. `--dry-run` previews it.
+
 ### Layout
 
 ```

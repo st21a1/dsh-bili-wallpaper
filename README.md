@@ -190,6 +190,18 @@ node test/test-docs-bilingual.mjs  # 中英双语文档：编码、互链、章�
 `test/test-host.mjs` 会用临时 `DSH_HOME`，不碰真实配置和凭证。
 完整清单见 [`test/`](test/)，共 17 个套件。
 
+### 发版
+
+```powershell
+node scripts/publish.mjs           # 发布到 npm（需 2FA 时打印认证链接，点一下自动完成）
+node scripts/sync-releases.mjs     # 把 GitHub Release 正文同步成中英双语
+```
+
+`publish.mjs` 从仓库根 `.npmrc`（或 `NPM_TOKEN`）读 token —— 那个文件已被 `.gitignore` 挡住。
+`sync-releases.mjs` 要求先设 `GITHUB_TOKEN`，它只改**已存在**的 Release 正文（不会新建），
+引子和页脚逐字保留，中间的更新日志从 `CHANGELOG.md` 与 `CHANGELOG.en.md` 各取一份拼成
+`<details>` 折叠的双语正文。`--dry-run` 可以先看会改成什么样。
+
 ### 结构
 
 ```

@@ -9,7 +9,17 @@ version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Nothing yet.
+### Tooling
+
+- Added `scripts/sync-releases.mjs`: syncs GitHub Release bodies to bilingual
+  (English + Simplified Chinese). Releases used to be assembled by hand, and 0.3.5
+  ended up with the Chinese changelog only, so English readers could not see what
+  changed; releases 0.3.1–0.3.4 used yet another layout. They now all follow
+  "hand-written intro + collapsed `<details>` English/Chinese sections + footer".
+  The intro and footer are preserved verbatim, while the changelog in between is
+  pulled from `CHANGELOG.md` and `CHANGELOG.en.md`. All 12 past releases are backfilled.
+- `.gitignore` now covers `.npmrc` and `*.tgz`: `scripts/publish.mjs` reads the npm
+  token from a repo-root `.npmrc`, and nothing prevented that file from being committed.
 
 ---
 
